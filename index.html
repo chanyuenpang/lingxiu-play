@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12191d"><meta name="description" content="游历青岚宗，参悟五音剑谱，修复护山法阵，亲手绘制一方洞天。">
+  <title>灵岫录 · 青岚谷</title>
+  <link rel="icon" href="./assets/compass.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="工作台导航">
+    <div class="brand"><img src="./assets/compass.svg" alt="" width="41" height="41"><div><strong>灵岫录</strong><small>LINGXIU ATLAS</small></div><button class="icon-btn mobile-only" id="close-nav" aria-label="收起导航" data-icon="x"></button></div>
+    <div class="sidebar-main">
+      <div class="side-label">洞天工作台</div>
+      <nav class="main-nav">
+        <button data-page="play" class="nav-item active"><i data-icon="compass"></i><span>山海游历</span><b class="active-dot"></b></button>
+        <button data-page="edit" class="nav-item"><i data-icon="layers"></i><span>关卡编辑器</span><b class="active-dot"></b></button>
+        <button data-page="journal" class="nav-item"><i data-icon="book"></i><span>修行手记</span><b class="active-dot"></b></button>
+        <button data-page="bag" class="nav-item"><i data-icon="bag"></i><span>乾坤袋</span><b class="active-dot"></b></button>
+      </nav>
+      <div class="side-map">
+        <div class="map-heading"><span class="side-label">山海舆图</span><button id="expand-map" class="tiny-icon" title="展开世界舆图" aria-label="展开世界舆图" data-icon="expand"></button></div>
+        <button id="minimap-open" class="mini-frame" aria-label="查看完整山河舆图"><canvas id="mini-map"></canvas><span class="map-north">N</span></button>
+        <div class="map-caption"><span><i class="live-dot"></i><span id="mini-name">青岚谷</span></span><span id="mini-coords" class="mono">—, —</span></div><div id="explored-count" class="explored-count"></div>
+      </div>
+    </div>
+    <button class="cultivation" id="cultivation-open" title="查看修行进境"><span class="cult-head"><span><i data-icon="sprout"></i>修行境界</span><i data-icon="chevron"></i></span><strong id="rank-name">炼气一层</strong><span class="cult-meter"><i id="rank-fill"></i></span><span id="rank-caption">修为 0 / 30</span></button>
+    <div class="traveler"><div class="portrait"><canvas data-item="hero"></canvas></div><div><b>青岚弟子</b><small><i class="live-dot"></i>青岚宗外门</small></div><i class="traveler-mark" data-icon="sprout"></i></div>
+  </aside>
+  <div class="nav-scrim" id="nav-scrim"></div>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" id="open-nav" aria-label="打开导航" data-icon="menu"></button>
+      <div class="crumb"><i data-icon="panel"></i><span>洞天工作台</span><i class="slash">/</i><strong id="crumb-page">山海游历</strong></div>
+      <div class="top-tools"><span class="save-indicator"><i class="live-dot"></i><span id="save-status">本地存档</span></span><span class="tool-divider"></span><button class="icon-btn" id="audio-btn" title="开启声音" aria-label="开启声音" data-icon="volume-off"></button><button id="help-btn" class="icon-btn" title="操作指南" aria-label="操作指南" data-icon="help"></button></div>
+    </header>
+    <main>
+      <div class="title-row">
+        <div class="page-heading"><div class="eyebrow"><span class="title-rule"></span><span id="view-en">SHANHAI ATLAS</span></div><h1 id="page-title">青岚谷</h1></div>
+        <div class="title-actions"><button class="btn secondary" id="atlas-open"><i data-icon="map"></i><span>世界舆图</span></button><button class="btn secondary hidden" id="save-world"><i data-icon="save"></i>保存世界</button><button class="btn primary" id="switch-mode"><i data-icon="edit"></i><span>编辑世界</span></button></div>
+      </div>
+      <section class="game-panel" id="game-panel" aria-label="世界画面">
+        <div id="stage" class="stage" tabindex="0" aria-label="修仙游戏，使用方向键或 WASD 移动">
+          <canvas id="world-canvas" aria-label="青岚谷俯视地图"></canvas>
+          <div id="hud" class="hud"><span id="hearts" aria-label="生命值"></span><span class="hud-stroke"></span><span class="coin-symbol"></span><b class="mono" id="coin-value" title="灵石">00</b></div>
+          <div class="weather" id="weather"><i data-icon="sun"></i><span>晴</span></div>
+          <div class="flame-meter hidden" id="flame-meter"><span>青焰</span><i><b id="flame-fill"></b></i><span id="flame-range"></span></div>
+          <div id="landmark" class="landmark"><i data-icon="pin"></i><span id="place-name">青岚谷</span></div>
+          <button id="travel-guide" class="travel-guide hidden" title="查看目的地"></button>
+          <button class="interaction hidden" id="interaction"></button>
+          <button class="dialogue hidden" id="dialogue"><b id="speaker"></b><span id="dialogue-text"></span><small>继续 <kbd>E</kbd></small></button>
+          <div id="notice" class="notice" hidden role="status"></div>
+          <div id="boot-state" class="boot-state">正在展开山河图…</div>
+        </div>
+        <div class="controls"><div class="key-hints"><span><kbd>W A S D</kbd>移动</span><span><kbd>J</kbd>挥剑</span><span><kbd>E</kbd>互动</span><span><kbd>Space</kbd>闪避</span></div><div class="edit-hints hidden"><i data-icon="mouse"></i>点击或拖动绘制<span>·</span><kbd>W A S D</kbd> 平移</div><button class="fullscreen" id="fullscreen" title="全屏画面" aria-label="全屏画面" data-icon="expand"></button></div>
+      </section>
+      <div id="touch-actions" class="touch-actions"><div class="dpad"><button data-move="up" aria-label="向上">▲</button><button data-move="left" aria-label="向左">◀</button><button data-move="down" aria-label="向下">▼</button><button data-move="right" aria-label="向右">▶</button></div><div><button data-action="attack">挥剑</button><button data-action="interact">互动</button><button data-action="dash">闪避</button></div></div>
+      <div id="play-info" class="play-info">
+        <section class="info-card quest-card"><div class="card-heading"><h2><i data-icon="flag"></i>宗门任务</h2><span class="quest-tag">主线</span></div><div class="quest-body"><div class="quest-icon"><canvas data-item="bell"></canvas></div><div class="quest-text"><h3 id="quest-name">重启护山阵</h3><p id="quest-detail">循灵脉寻找六方阵眼。</p></div></div><div class="quest-track"><div id="quest-progress"></div><span class="mono" id="quest-count">0 / 6</span></div></section>
+        <section class="info-card gear-card"><div class="card-heading"><h2><i data-icon="bag"></i>随身法器</h2><button class="text-button" id="bag-open">打开乾坤袋 <i data-icon="chevron"></i></button></div><div class="gear-row">
+          <button class="gear" data-quick="sword"><div class="gear-icon equipped"><canvas data-item="sword"></canvas><small>1</small></div><span>青锋剑</span></button>
+          <button class="gear" data-quick="potion"><div class="gear-icon"><canvas data-item="potion"></canvas><small>2</small></div><span>回春丹</span></button>
+          <button class="gear" data-quick="map"><div class="gear-icon"><canvas data-item="map"></canvas><small>3</small></div><span>山河舆图</span></button></div></section>
+      </div>
+      <section id="editor-tools" class="hidden" aria-label="关卡编辑工具"></section>
+    </main>
+  </div>
+</div>
+<dialog id="overlay"><div class="modal-top"><h2 id="overlay-title"></h2><button id="overlay-close" class="icon-btn" aria-label="关闭" data-icon="x"></button></div><div id="overlay-body"></div></dialog>
+<script type="module" src="./src/app.js"></script>
+</body></html>
